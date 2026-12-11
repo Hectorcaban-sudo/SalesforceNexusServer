@@ -1,60 +1,37 @@
-# Execute a pipeline by API
+# Execute pipeline API
 
-Version 1.5.0 adds a direct way to run a saved pipeline and get the result back.
+`POST /api/execute/{project}/pipeline/{pipeline_id}` runs a saved pipeline and returns its result.
 
-## Endpoint
-
-```
-POST /api/execute/{project}/pipeline/{pipeline_id}
-```
-
-`project` is a project id or a project name. `pipeline_id` is the pipeline id. The pipeline must belong to that project.
-
-Body:
-
-```json
-{
-  "payload": {
-    "User_Message__c": "show me the latest modification for Project 4130650"
-  },
-  "org_id": "optional"
-}
-```
-
-The response includes the result, the transaction id, and the node trace. The call is recorded as a transaction.
+- **project** — project id or unique name
+- **pipeline_id** — pipeline id
+- **Body** — `{ "payload": { }, "org_id": null }` (`org_id` optional)
 
 ## Auth
 
-Either a login token or a consumer key and secret.
+1. **Login JWT** — `Authorization: Bearer <token>` (role **operator** or **admin**), or
+2. **API client** — headers `X-Consumer-Key` and `X-Consumer-Secret`
 
-Login token (operator or higher):
+Create clients under **Administration → API clients**. Optionally limit a client to one project. The secret is shown once at creation.
 
-```
-Authorization: Bearer <token>
-```
+## Response
 
-Get a token with `POST /api/auth/login`.
+On success: `project_id`, `project_name`, `pipeline_id`, `pipeline_name`, `transaction_id`, `result`, `trace`.
 
-Consumer key and secret:
+The run is stored as a transaction (`direction=api`) with `project_id` stamped so it appears under the project in the Transactions UI.
 
-```
-X-Consumer-Key: <key>
-X-Consumer-Secret: <secret>
-```
+## Errors
 
-Create a client under Administration → API clients, or on the Security page, API clients tab. The secret is shown once. A client can be limited to one project. Disable or delete a client to revoke it.
+| Code | Meaning |
+|------|---------|
+| 401 | Missing/invalid credentials |
+| 403 | Client scoped to another project, or role too low |
+| 404 | Project or pipeline not found |
+| 400 | Ambiguous project name, pipeline has no flow, or execution failure |
 
-## Swagger
+The pipeline must have a saved **flow_graph** with at least one node.
 
-FastAPI serves the OpenAPI spec. No extra setup.
+## Related
 
-- Swagger UI: `/docs`
-- ReDoc: `/redoc`
-- Raw spec: `/openapi.json`
-
-## Other execute endpoints
-
-These still take a login token only:
-
-- `POST /api/execute/dss-client`
-- `POST /api/execute/langflow`
+- OpenAPI slice for gateways: [openapi-execute.json](openapi-execute.json)
+- HTTP test file: [execute-pipeline.http](execute-pipeline.http)
+- **MCP** (same auth, agent-friendly tools): [MCP.md](MCP.md)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 — 2026-12-10
+### MCP Server (Model Context Protocol)
+- Streamable HTTP endpoint at `POST /mcp` for AI clients (Cursor, Claude, agents).
+- Auth reuses API clients (`X-Consumer-Key` / `X-Consumer-Secret`) or operator+ JWT; project scope enforced like execute.
+- Tools: `execute_pipeline`, `list_pipelines`, `list_projects` (on by default); `get_transaction`, `trigger_schedule` (off by default).
+- Admin page **Administration → MCP Server**: enable/disable endpoint, tool allow-list, copy-paste client JSON.
+- Admin API: `GET/PUT /api/mcp`.
+- Docs: `docs/MCP.md`. App version **1.6.0**.
+
 ## 1.5.0 — 2026-11-17
 ### Execute a pipeline
 - `POST /api/execute/{project}/pipeline/{pipeline_id}` runs a saved pipeline in that project and returns its result. `project` is an id or a name. Body is the payload, plus an optional `org_id`.
