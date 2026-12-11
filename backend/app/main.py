@@ -44,6 +44,8 @@ from .routers import rest as rest_router
 from .routers import databases as databases_router
 from .routers import flow_actions as flow_actions_router
 from .routers import api_clients as api_clients_router
+from .routers import mcp_admin as mcp_admin_router
+from .mcp_server import router as mcp_router
 from .audit import AuditMiddleware
 
 install_chroma_mode()
@@ -136,11 +138,13 @@ app.include_router(rest_router.router)
 app.include_router(databases_router.router)
 app.include_router(flow_actions_router.router)
 app.include_router(api_clients_router.router)
+app.include_router(mcp_admin_router.router)
+app.include_router(mcp_router)
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": settings.app_name, "version": getattr(settings, "app_version", "1.2.10")}
+    return {"status": "ok", "app": settings.app_name, "version": getattr(settings, "app_version", "1.6.0")}
 
 
 if FRONTEND_DIST.exists():
