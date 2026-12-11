@@ -17,11 +17,13 @@ flowchart LR
   subgraph Clients
     UI[Admin Console React]
     API[API Clients / Gateway]
+    MCP[MCP Clients AI agents]
     SFUI[Salesforce Orgs]
   end
 
   subgraph Nexus["Nexus AI Server FastAPI"]
     REST[REST API\n/execute /schedules\n/transactions /orgs]
+    MCPX[MCP Streamable HTTP\n/mcp]
     AUTH[Auth\nJWT + Consumer Key/Secret]
     BRK[Message Broker\ninbound / outbound]
     WRK[Workers\ninbound · outbound · flow walker]
@@ -37,6 +39,7 @@ flowchart LR
 
   UI --> REST
   API --> REST
+  MCP --> MCPX --> AUTH
   SFUI --> CD
   REST --> AUTH --> BRK --> WRK
   SCH --> BRK
@@ -50,7 +53,7 @@ flowchart LR
 **Notes**
 
 - Every pipeline/API/schedule run records a **transaction** (project-scoped, auditable).
-- Auth: operator+ JWT **or** `X-Consumer-Key` + `X-Consumer-Secret`.
+- Auth: operator+ JWT **or** `X-Consumer-Key` + `X-Consumer-Secret` (REST execute and MCP).
 
 ---
 
@@ -84,7 +87,7 @@ flowchart TD
 
 **Requirements:** pipeline must have a saved flow with at least one node; consumer keys managed under **Admin → API clients**.
 
-See also: [EXECUTE_API.md](EXECUTE_API.md), [openapi-execute.json](openapi-execute.json), [execute-pipeline.http](execute-pipeline.http).
+See also: [EXECUTE_API.md](EXECUTE_API.md), [openapi-execute.json](openapi-execute.json), [execute-pipeline.http](execute-pipeline.http), [MCP.md](MCP.md).
 
 ---
 
@@ -128,7 +131,7 @@ flowchart TB
 
   subgraph Server["Nexus AI Server"]
     PE[Platform Events / CometD]
-    EXE[Execute API / Pipelines]
+    EXE[Execute API / Pipelines / MCP]
     SJ[Scheduled Jobs]
     TX[Transactions and Audit]
   end
@@ -160,6 +163,7 @@ flowchart TB
 | Doc | Topic |
 |-----|--------|
 | [EXECUTE_API.md](EXECUTE_API.md) | Execute pipeline API reference |
+| [MCP.md](MCP.md) | Model Context Protocol (Streamable HTTP) |
 | [openapi-execute.json](openapi-execute.json) | Gateway-ready OpenAPI (execute only) |
 | [execute-pipeline.http](execute-pipeline.http) | REST Client test file |
 | [ADMINISTRATOR_MANUAL.md](ADMINISTRATOR_MANUAL.md) | Ops / security / API clients |
