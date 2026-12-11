@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Building2, Radio, ListTree, ScrollText, Search, LogOut, Settings,
   Users as UsersIcon, Share2, BellRing, ShieldCheck, Cloud,
-  FolderKanban, Cpu, GitBranch, Plus, Minus, Bell, CircleHelp, Workflow, Clock, Database, LayoutTemplate, KeyRound,
+  FolderKanban, Cpu, GitBranch, Plus, Minus, Bell, CircleHelp, Workflow, Clock, Database, LayoutTemplate, KeyRound, Cable,
 } from 'lucide-react'
 import api, { logout } from '../lib/api'
 import { useAuth, hasRole } from '../lib/AuthContext'
@@ -46,6 +46,7 @@ const ADMIN_NAV = [
   { to: '/users', label: 'Users', icon: UsersIcon },
   { to: '/security', label: 'Security', icon: ShieldCheck },
   { to: '/api-clients', label: 'API clients', icon: KeyRound },
+  { to: '/mcp-server', label: 'MCP Server', icon: Cable },
   { to: '/admin-config', label: 'Admin Configuration', icon: Settings },
 ]
 
